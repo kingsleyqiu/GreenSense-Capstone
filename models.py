@@ -1,6 +1,7 @@
 """Public-data models for a greenhouse harvest replay, quality experiment and Ontario market."""
 import csv
 import json
+from math import isfinite
 from pathlib import Path
 from statistics import mean
 
@@ -22,21 +23,39 @@ def network(solver="lbfgs"):
     )
 
 
+def harvest_model(before=None):
+    rows, targets = [], []
+    for events in DATA["harvest"].values():
+        for j in range(3, len(events)):
+            if before is None or events[j][0] < before:
+                rows.append([v for _, v in events[j-3:j]])
+                targets.append(events[j][1])
+    return network().fit(rows, targets)
+
+
+def forecast_pick(area_m2, picks_kg):
+    """Forecast the next pick from three last Class A weights in the same compartment."""
+    if not isfinite(area_m2) or area_m2 <= 0:
+        raise ValueError("Compartment area must be positive and finite.")
+    if len(picks_kg) != 3 or not all(isfinite(n) and n >= 0 for n in picks_kg):
+        raise ValueError("Enter three finite, nonnegative pick weights in kg, oldest first.")
+    window = [kg / area_m2 for kg in picks_kg]
+    if not all(isfinite(n) for n in window):
+        raise ValueError("Check harvest weights and compartment area.")
+    predicted = max(0, harvest_model().predict([window])[0]) * area_m2
+    if not isfinite(predicted):
+        raise ValueError("The predicted weight exceeds the supported numeric range.")
+    return {"area_m2": area_m2, "predicted_kg": round(predicted, 2)}
+
+
 def harvest_signal():
-    series = DATA["harvest"]
-    aicu = series["AICU"]
+    aicu = DATA["harvest"]["AICU"]
     area = DATA["area_m2"]
     checks = []
     for i in range(len(aicu) - 5, len(aicu)):
         cutoff, actual = aicu[i]
-        rows, targets = [], []
-        for events in series.values():
-            for j in range(3, len(events)):
-                if events[j][0] < cutoff:
-                    rows.append([v for _, v in events[j-3:j]])
-                    targets.append(events[j][1])
         window = [v for _, v in aicu[i-3:i]]
-        predicted = max(0, network().fit(rows, targets).predict([window])[0])
+        predicted = max(0, harvest_model(before=cutoff).predict([window])[0])
         checks.append((area * abs(predicted - actual), area * abs(mean(window) - actual)))
     return {"event": cutoff, "area_m2": area, "predicted_kg": round(predicted * area, 2),
             "observed_kg": round(actual * area, 2), "checks": len(checks),

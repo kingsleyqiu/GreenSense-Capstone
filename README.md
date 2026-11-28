@@ -12,7 +12,24 @@ python -m venv .venv
 .\.venv\Scripts\python setup_advisor.py
 ~~~
 
-Run the default outlook, then compare a different storage age from the same experiment.
+Start the interactive grower session.
+
+~~~powershell
+.\.venv\Scripts\python.exe main.py
+~~~
+
+Press Enter at each prompt to replay the public example. Choose 2 to enter one compartment's harvested area (m²) and its three most recent Class A pick weights (total kg, oldest first). The harvest model converts them to kg/m² and fits the public harvest history. Optionally enter the confirmed kilograms to be supplied by the next pick. A blank means unknown and zero means no committed orders. A positive difference is unallocated fruit whose eventual use is still unknown. The storage comparison uses the selected experimental condition. The market predictor reads the bundled Ontario figures automatically.
+
+Python callers can use the same flow.
+
+~~~python
+from advisor import run_advisory
+
+result = run_advisory(storage_days=8, treatment="T1")  # public replay
+print(result["brief"]["advice"])
+~~~
+
+Pass `area_m2`, `picks_kg` (three weights) and optionally `committed_kg` to use your own compartment. The result contains the harvest, storage and market outputs plus the brief. For a non-interactive presentation with historical error comparisons, run the original demo.
 
 ~~~powershell
 .\.venv\Scripts\python demo.py
@@ -31,7 +48,7 @@ Use --treatment T1 through T6 and --storage-days 1, 4, 8 or 12 to select a publi
 
 Ontario's estimated fresh consumption equals marketed fresh production plus international imports minus international exports. The workbook estimates interprovincial shipments separately. The consumption series is a supply-balance indicator. Imports have suppliers already. Annual totals do not identify unmet orders, seasonal patterns or an individual farm's reachable sales.
 
-Actual planting area, stock, committed sales, processing or own-use capacity, waste and financial loss remain unknown. Sizing a crop requires a sales volume accessible to the farm and its marketable yield per unit area for the same growing period. Recording the final use of each batch would distinguish unsold fruit from discarded fruit. Qwen selects a summary and a planning or allocation action from the available evidence.
+Farm stock, processing or own-use capacity, waste and financial loss remain unknown in both modes. Sizing a crop requires a sales volume accessible to the farm and its marketable yield per unit area for the same growing period. Recording the final use of each batch would distinguish unsold fruit from discarded fruit. With confirmed orders, Python computes the next-pick balance and constrains Qwen to an action consistent with that balance. With unknown orders, Qwen selects a general planning or allocation action.
 
 ## Data provenance
 
