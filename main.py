@@ -1,6 +1,5 @@
 """Interactive PowerShell entry point for GreenSense."""
 from math import isfinite
-from urllib.error import URLError
 
 from advisor import run_advisory
 
@@ -44,11 +43,11 @@ def main():
         print("Storage comparison: select a condition from the public experiment.")
         treatment = choice("Study treatment", [f"T{i}" for i in range(1, 7)], "T1")
         days = int(choice("Storage age in days", ["1", "4", "8", "12"], "8"))
-        print("Loading Ontario market data and running the three predictors and local adviser ...", flush=True)
+        print("Loading Ontario market data and running the three predictors...", flush=True)
         result = run_advisory(storage_days=days, treatment=treatment, **farm)
     except (KeyboardInterrupt, EOFError):
         raise SystemExit("Input cancelled.")
-    except (OSError, URLError, RuntimeError, ValueError) as exc:
+    except (OSError, RuntimeError, ValueError) as exc:
         raise SystemExit(f"Could not complete the advisory: {exc}")
 
     market = result["market"]

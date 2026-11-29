@@ -9,7 +9,6 @@ Use Windows x64 and Python 3.11-3.14. From the repository directory run the foll
 ~~~powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python setup_advisor.py
 ~~~
 
 Start the interactive grower session.
@@ -36,7 +35,7 @@ Pass `area_m2`, `picks_kg` (three weights) and optionally `committed_kg` to use 
 .\.venv\Scripts\python demo.py --storage-days 12
 ~~~
 
-Use --treatment T1 through T6 and --storage-days 1, 4, 8 or 12 to select a published experimental condition. Setup installs a local Windows CPU runtime and about 398 MB of Qwen weights. After setup the demo runs offline. The earlier --shipped-kg simulated ledger has been retired.
+Use --treatment T1 through T6 and --storage-days 1, 4, 8 or 12 to select a published experimental condition. Once the Python requirements are installed, prediction and advice run offline. The earlier --shipped-kg simulated ledger has been retired.
 
 ## Questions a grower can ask
 
@@ -48,11 +47,10 @@ Use --treatment T1 through T6 and --storage-days 1, 4, 8 or 12 to select a publi
 
 Ontario's estimated fresh consumption equals marketed fresh production plus international imports minus international exports. The workbook estimates interprovincial shipments separately. The consumption series is a supply-balance indicator. Imports have suppliers already. Annual totals do not identify unmet orders, seasonal patterns or an individual farm's reachable sales.
 
-Farm stock, processing or own-use capacity, waste and financial loss remain unknown in both modes. Sizing a crop requires a sales volume accessible to the farm and its marketable yield per unit area for the same growing period. Recording the final use of each batch would distinguish unsold fruit from discarded fruit. With confirmed orders, Python computes the next-pick balance and constrains Qwen to an action consistent with that balance. With unknown orders, Qwen selects a general planning or allocation action.
+Farm stock, processing or own-use capacity, waste and financial loss remain unknown in both modes. Sizing a crop requires a sales volume accessible to the farm and its marketable yield per unit area for the same growing period. Recording the final use of each batch would distinguish unsold fruit from discarded fruit. The advisor directly compares the predicted pick with confirmed orders and recommends an action for a surplus, shortfall or match. If commitments are unknown, it recommends confirming orders before allocating the fruit.
 
 ## Data provenance
 
 - Government of Ontario, [Aggregated Ontario greenhouse vegetable production](https://data.ontario.ca/en/dataset/aggregated-ontario-greenhouse-vegetable-production), Open Government Licence - Ontario. The [supply-disposition workbook](https://data.ontario.ca/dataset/c01555d1-96ee-46c3-a0a9-3a307bcb8a6f/resource/7216b164-d2e3-4c7d-bc62-d5bf79446da2/download/ontario_greenhouse_vegetable_supply-disposition.xlsx) provides the 2005-2025 extract in ontario_market.csv. On the Tomato sheet, columns D through X are consecutive years. Rows 1, 9, 34, 22 and 56 give year, fresh marketed kg, imported kg, exported kg and estimated fresh consumption kg, respectively. Published values are rounded to the nearest kg in the extract.
 - Wageningen University & Research, [Autonomous Greenhouse Challenge 2](https://doi.org/10.4121/uuid:88d22c60-21b3-4ea8-90db-20249a5be2a7), CC0. Harvest dates and Class A kg per square metre for six compartments.
 - Sousa, Megguer and Silva, [tomato postharvest quality experiment](https://doi.org/10.17632/9wbk3mcryd.1), CC BY 4.0. The sample contains 72 published firmness measurements. To rebuild sample.json from the team archive, run python build_sample.py path/to/data/2026-10-22.
-- Local advice uses [llama.cpp](https://github.com/ggml-org/llama.cpp) and [quantized Qwen2.5-0.5B-Instruct](https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF). setup_advisor.py pins and verifies the downloaded files.

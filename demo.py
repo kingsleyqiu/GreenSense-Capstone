@@ -1,6 +1,5 @@
 """Demonstrate tomato planting and allocation decisions using public evidence."""
 import argparse
-from urllib.error import URLError
 
 from advisor import advise
 from models import harvest_signal, market_signal, storage_signal
@@ -37,11 +36,8 @@ def main():
     print("   Planting area, available stock, confirmed outlets, unused kilograms and financial loss: unknown.")
     print("   To size a crop: establish a reachable sales volume and marketable yield per unit area.")
     print("   To track waste: record each batch's sold, processed, own-use and discarded quantities.")
-    print("\n5. GROWER BRIEF | Local Qwen", flush=True)
-    try:
-        brief = advise(harvest, storage, market)
-    except (OSError, URLError, RuntimeError, ValueError, KeyError, IndexError) as exc:
-        parser.exit(1, f"Adviser unavailable: {exc}\n")
+    print("\n5. GROWER BRIEF | Order allocation rules", flush=True)
+    brief = advise(harvest, storage, market)
     print(f"   {brief['summary']}\n   Suggested action: {brief['advice']}")
 
 
