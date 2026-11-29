@@ -17,37 +17,31 @@ Start the interactive grower session.
 .\.venv\Scripts\python.exe main.py
 ~~~
 
-Press Enter at each prompt to replay the public example. Choose 2 to enter one compartment's harvested area (m²) and its three most recent Class A pick weights (total kg, oldest first). The harvest model converts them to kg/m² and fits the public harvest history. Optionally enter the confirmed kilograms to be supplied by the next pick. A blank means unknown and zero means no committed orders. A positive difference is unallocated fruit whose eventual use is still unknown. The storage comparison uses the selected experimental condition. The market predictor reads the bundled Ontario figures automatically.
+Enter one compartment's harvested area (m²) and its three most recent Class A pick weights (total kg, oldest first). The harvest model converts them to kg/m² and fits the public harvest history. Optionally enter the confirmed kilograms to be supplied by the next pick. A blank means unknown and zero means no committed orders. A positive difference is unallocated fruit whose eventual use is still unknown. The storage comparison uses the selected experimental condition. The market predictor reads the bundled Ontario figures automatically.
 
-Python callers can use the same flow.
+Python callers can pass the values collected from the grower.
 
 ~~~python
 from advisor import run_advisory
 
-result = run_advisory(storage_days=8, treatment="T1")  # public replay
+result = run_advisory(area_m2=area, picks_kg=last_three_weights, committed_kg=orders,
+                      storage_days=days, treatment=treatment)
 print(result["brief"]["advice"])
 ~~~
 
-Pass `area_m2`, `picks_kg` (three weights) and optionally `committed_kg` to use your own compartment. The result contains the harvest, storage and market outputs plus the brief. For a non-interactive presentation with historical error comparisons, run the original demo.
-
-~~~powershell
-.\.venv\Scripts\python demo.py
-.\.venv\Scripts\python demo.py --storage-days 12
-~~~
-
-Use --treatment T1 through T6 and --storage-days 1, 4, 8 or 12 to select a published experimental condition. Once the Python requirements are installed, prediction and advice run offline. The earlier --shipped-kg simulated ledger has been retired.
+Select treatment T1 through T6 and storage day 1, 4, 8 or 12 at the prompts. After setup, prediction and advice run offline.
 
 ## Questions a grower can ask
 
 | Decision | Public evidence and validation |
 |---|---|
 | How large might next year's Ontario market be? | Show estimated fresh consumption, international exports and marketed production separately in tonnes per year. An 8/4-hidden-unit neural network predicts the three quantities from the preceding year's values and imports. Inputs and targets are standardized using training data only. Select the network or the previous-year forecast per target by rolling mean absolute error in 2016-2022. Report the separate 2023-2025 rolling test using the fixed selection, then fit through 2025 for 2026. Each historical forecast uses only earlier reference years from the current workbook vintage. |
-| How much could the next pick yield in the public example? | Use three previous Class A harvests to predict kg per square metre. Convert to kg for the documented 62.5 m2 AICU compartment. Replay its final five recorded harvests, fitting the network on earlier dates across six compartments and comparing to the previous three-pick average. Dates are observed event dates. |
+| How much could my next pick yield? | Use three previous Class A harvests to predict kg per square metre. Train on public harvest records and apply the grower's compartment area to express the forecast in kg. |
 | How might stored quality change? | An independent network estimates firmness from treatment and storage day. Train on repeats 1 and 2 and score all 24 third repeats. Compare to the mean of the two training repeats at the same treatment and day. These checks cover the same experiment. Firmness alone has no validated mapping to expiry, safe use or discarded kg. |
 
 Ontario's estimated fresh consumption equals marketed fresh production plus international imports minus international exports. The workbook estimates interprovincial shipments separately. The consumption series is a supply-balance indicator. Imports have suppliers already. Annual totals do not identify unmet orders, seasonal patterns or an individual farm's reachable sales.
 
-Farm stock, processing or own-use capacity, waste and financial loss remain unknown in both modes. Sizing a crop requires a sales volume accessible to the farm and its marketable yield per unit area for the same growing period. Recording the final use of each batch would distinguish unsold fruit from discarded fruit. The advisor directly compares the predicted pick with confirmed orders and recommends an action for a surplus, shortfall or match. If commitments are unknown, it recommends confirming orders before allocating the fruit.
+Farm stock, processing or own-use capacity, waste and financial loss remain unknown. Sizing a crop requires a sales volume accessible to the farm and its marketable yield per unit area for the same growing period. Recording the final use of each batch would distinguish unsold fruit from discarded fruit. The advisor directly compares the predicted pick with confirmed orders and recommends an action for a surplus, shortfall or match. If commitments are unknown, it recommends confirming orders before allocating the fruit.
 
 ## Data provenance
 
